@@ -126,6 +126,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
 #viewer img{max-width:100%;max-height:100%}
 
 /* ===== 明るいスマホ風デザイン（上書き） ===== */
+.cloud.warn{background:#fff8e1;border:1.5px solid #f2a900;color:#6b4a00;font-weight:700;font-size:13.5px;padding:7px 14px;left:12px;right:12px;text-align:left;white-space:normal;line-height:1.35}
+.cloud.warn[hidden]{display:none}
 #done{position:absolute;z-index:6;left:50%;top:calc(var(--pt) + 40px);transform:translate(-50%,-10px) scale(.9);background:#12a05cf2;color:#fff;border-radius:999px;padding:12px 26px 12px 16px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;opacity:0;pointer-events:none;box-shadow:0 8px 24px #0004;transition:opacity .18s,transform .18s}
 #done b{width:30px;height:30px;border-radius:50%;background:#fff;color:#12a05c;display:grid;place-items:center;font-size:19px}
 #done.on{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -202,6 +204,7 @@ input[type=text],input[type=password],input[type=date],textarea,select{backgroun
     <button class="ic" id="btnSet" type="button" aria-label="設定">⚙</button>
   </div>
   <div id="zoomBar" class="zoomBar" hidden><button type="button" data-z="1">1×</button><button type="button" data-z="2">2×</button><button type="button" data-z="3">3×</button><span id="zoomV">1.0×</span></div>
+  <button id="driveBanner" class="cloud warn" type="button" hidden>① 最初に、写真の保存先（Googleドライブ）を設定してください ›</button>
   <button id="cloud" class="cloud" type="button" hidden></button>
   <div id="toast" role="status"></div>
   <div class="bot">
@@ -248,7 +251,7 @@ input[type=text],input[type=password],input[type=date],textarea,select{backgroun
     <div class="row"><input type="text" id="presetNew" placeholder="新しい候補を追加" autocomplete="off"><button class="btn" id="presetAdd" type="button">追加</button></div>
     <div class="pl" id="presetList"></div>
     <p class="note">候補をタップすると削除できます。</p>
-    <h3>Googleドライブへの自動保存</h3>
+    <h3 id="driveSec">Googleドライブへの自動保存（写真の保存先）</h3>
     <label class="f"><span>ドライブに送るタイミング</span><select id="upMode"><option value="always">常に自動で送る（モバイル回線でも）</option><option value="wifi">Wi-Fiにつながっているときだけ自動で送る</option><option value="manual">自動では送らない（「今すぐ送る」を押したときだけ）</option></select></label>
     <p class="note" id="upModeNote"></p>
     <label class="f"><span>連携URL（管理者から受け取ったもの）</span><input type="text" id="driveUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off"></label>
@@ -495,8 +498,9 @@ async function refreshBadge(){
   if(g._u){URL.revokeObjectURL(g._u);g._u=null}
   if(l.length){g._u=URL.createObjectURL(l[l.length-1].blob);g.style.backgroundImage=`url(${g._u})`}else g.style.backgroundImage="none";
   const pend=l.filter(r=>r.drive==="queued").length,err=l.filter(r=>r.drive==="error").length,c=$("#cloud");
-  c.hidden=!(pend||err);c.textContent=err?`☁ 送信できず ${err}枚（タップで再送）`:(canAuto()||upBusy)?`☁ 送信中 ${pend}枚`:`☁ 未送信 ${pend}枚（タップで今すぐ送る）`;c.className="cloud"+(err?" err":"");
+  $("#driveBanner").hidden=driveReady();c.hidden=!(pend||err);c.textContent=err?`☁ 送信できず ${err}枚（タップで再送）`:(canAuto()||upBusy)?`☁ 送信中 ${pend}枚`:`☁ 未送信 ${pend}枚（タップで今すぐ送る）`;c.className="cloud"+(err?" err":"");
 }
+$("#driveBanner").addEventListener("click",()=>{openSet(false);setTimeout(()=>{const e=$("#driveSec");if(e)e.scrollIntoView({block:"start"})},150)});
 $("#btnInfo").addEventListener("click",()=>openSet(false));
 $("#btnSet").addEventListener("click",()=>openSet(false));
 
@@ -525,10 +529,10 @@ function dateUi(){const f=S.dateMode==="fixed";$("#dateFixed").hidden=!f;$("#dat
 $("#dateMode").addEventListener("change",e=>{S.dateMode=e.target.value;if(S.dateMode==="fixed"&&!S.dateFixed){S.dateFixed=ymd(new Date());$("#dateFixed").value=S.dateFixed}dateUi();persist()});
 $("#dateFixed").addEventListener("input",e=>{if(e.target.value){S.dateFixed=e.target.value;persist()}});
 $("#confirmShot").addEventListener("change",e=>{S.confirm=e.target.checked;persist()});
-$("#driveUrl").addEventListener("input",e=>{S.driveUrl=e.target.value.trim();persist()});
+$("#driveUrl").addEventListener("input",e=>{S.driveUrl=e.target.value.trim();persist();refreshBadge()});
 function upNote(){$("#upModeNote").textContent=S.upMode==="wifi"?(wifiKnown()?"いまは"+(onWifi()?"Wi-Fi":"モバイル回線など")+"につながっています。Wi-Fiのときだけ送り、それ以外は貯めておきます。":"この端末（iPhoneのSafariなど）はWi-Fiかどうかを判定できません。この設定だと自動では送らないので、Wi-Fiに着いたら「今すぐ送る」を押してください。"):S.upMode==="manual"?"撮った写真は端末に貯まります。画面上部の「未送信」または一覧の「ドライブに追加」を押すと送ります。":"撮るたびに送ります。電波がない場所では、戻ったときに送ります。"}
 $("#upMode").addEventListener("change",e=>{S.upMode=e.target.value;persist();upNote();refreshBadge();uploadPending()});
-$("#driveKey").addEventListener("input",e=>{S.driveKey=e.target.value;persist()});
+$("#driveKey").addEventListener("input",e=>{S.driveKey=e.target.value;persist();refreshBadge()});
 $("#driveTest").addEventListener("click",async()=>{
   const m=$("#driveMsg");m.textContent="確認中…";
   try{const j=await driveCall({action:"ping"});m.textContent=j.ok?`接続OK（${j.folder}）`:"合言葉が違います"}
