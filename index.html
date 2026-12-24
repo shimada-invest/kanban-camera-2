@@ -123,6 +123,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
 #viewer img{max-width:100%;max-height:100%}
 
 /* ===== 明るいスマホ風デザイン（上書き） ===== */
+#pv{touch-action:none}
+.zoomBar{position:absolute;z-index:3;bottom:calc(var(--pb) + 12px);left:calc(var(--pl) + (100% - var(--pl) - var(--pr))/2);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#000a;border-radius:999px;padding:5px 8px}
+.zoomBar[hidden]{display:none}
+.zoomBar button{border:0;background:#ffffff26;color:#fff;border-radius:999px;min-width:44px;height:34px;font-size:14px;font-weight:700;padding:0 10px}
+.zoomBar button.on{background:#fff;color:#111}
+.zoomBar span{color:#fff;font-size:13px;min-width:44px;text-align:center}
 .cell em,.cell .bd{color:#fff}
 .cell .bd[data-s=error]{color:#ffb4ab}
 :root{--accent:#12a05c;--ink:#1c1c1e;--mute:#6c6c70;--line:#0000001f;--panel:#f2f2f7;--danger:#e5392d;--bar:#f7f7fa;--pt:calc(var(--sat) + 66px);--pb:calc(var(--sab) + 226px)}
@@ -189,6 +195,7 @@ input[type=text],input[type=password],input[type=date],textarea,select{backgroun
     <button class="pill" id="btnInfo" type="button"></button>
     <button class="ic" id="btnSet" type="button" aria-label="設定">⚙</button>
   </div>
+  <div id="zoomBar" class="zoomBar" hidden><button type="button" data-z="1">1×</button><button type="button" data-z="2">2×</button><button type="button" data-z="3">3×</button><span id="zoomV">1.0×</span></div>
   <button id="cloud" class="cloud" type="button" hidden></button>
   <div id="toast" role="status"></div>
   <div class="bot">
@@ -356,6 +363,7 @@ async function startCam(){
     if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:S.facing},width:{ideal:4032},height:{ideal:3024}}});
     video.srcObject=stream;await video.play().catch(()=>{});
+    initZoom();
     $("#btnShot").disabled=false;
     if(!looping){looping=true;loop()}
   }catch(e){
@@ -363,13 +371,42 @@ async function startCam(){
     showMsg(e&&e.name==="NotAllowedError"?"カメラの使用が許可されていません。ブラウザの設定でカメラを許可してから、もう一度お試しください。":"カメラを開始できませんでした。（"+(e&&e.name||e)+"）",{label:"もう一度",fn:startCam});
   }
 }
+/* ---------- ズーム（対応端末はカメラ本体のズーム、非対応は拡大表示で代用） ---------- */
+let zoom=1,zMax=5,hwZoom=false;
+function initZoom(){
+  zoom=1;hwZoom=false;zMax=5;
+  try{
+    const t=stream.getVideoTracks()[0],cap=t.getCapabilities?t.getCapabilities():{};
+    if(cap.zoom&&cap.zoom.max>1){hwZoom=true;zMax=Math.min(cap.zoom.max,10);t.applyConstraints({advanced:[{zoom:cap.zoom.min&&cap.zoom.min>1?cap.zoom.min:1}]}).catch(()=>{})}
+  }catch(e){}
+  zoomUi();$("#zoomBar").hidden=false;
+}
+function setZoom(z){
+  zoom=Math.max(1,Math.min(zMax,z));
+  if(hwZoom){try{stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:zoom}]}).catch(()=>{})}catch(e){}}
+  zoomUi();
+}
+function zoomUi(){
+  $("#zoomV").textContent=zoom.toFixed(1)+"×";
+  document.querySelectorAll("#zoomBar button").forEach(b=>b.classList.toggle("on",Math.abs(+b.dataset.z-zoom)<0.05));
+}
+const dz=()=>hwZoom?1:zoom;   // 拡大表示で代用するときの倍率
+function srcRect(vw,vh){const k=dz(),sw=vw/k,sh=vh/k;return [(vw-sw)/2,(vh-sh)/2,sw,sh]}
+document.querySelectorAll("#zoomBar button").forEach(b=>b.addEventListener("click",()=>setZoom(Math.min(+b.dataset.z,zMax))));
+(()=>{ // ピンチ操作
+  const el=$("#pv");let d0=0,z0=1;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  el.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=dist(e.touches);z0=zoom;e.preventDefault()}},{passive:false});
+  el.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){setZoom(z0*dist(e.touches)/d0);e.preventDefault()}},{passive:false});
+  el.addEventListener("touchend",()=>{d0=0});
+})();
 function loop(){
   const draw=()=>{
     const vw=video.videoWidth,vh=video.videoHeight;
     if(vw&&!$("#cam").hidden){
       const s=Math.min(1,1280/Math.max(vw,vh)),w=Math.round(vw*s),h=Math.round(vh*s);
       if(pv.width!==w||pv.height!==h){pv.width=w;pv.height=h}
-      pctx.drawImage(video,0,0,w,h);drawBoard(pctx,w,h,opts());
+      {const r=srcRect(vw,vh);pctx.drawImage(video,r[0],r[1],r[2],r[3],0,0,w,h)}drawBoard(pctx,w,h,opts());
       if(!setEl.hidden){if(setPv.width!==w||setPv.height!==h){setPv.width=w;setPv.height=h}setPv.getContext("2d").drawImage(pv,0,0)}
     }
     if(video.paused&&stream&&stream.active)video.play().catch(()=>{});
@@ -402,10 +439,11 @@ async function finish(c,p,m){   // c=看板付き、p=看板なし（同じ瞬�
 const copyCanvas=c=>{const p=document.createElement("canvas");p.width=c.width;p.height=c.height;p.getContext("2d").drawImage(c,0,0);return p};
 async function shoot(){
   if(!video.videoWidth)return;
-  let w=video.videoWidth,h=video.videoHeight;const lim=16e6;
+  const sr=srcRect(video.videoWidth,video.videoHeight);
+  let w=Math.round(sr[2]),h=Math.round(sr[3]);const lim=16e6;
   if(w*h>lim){const s=Math.sqrt(lim/(w*h));w=Math.floor(w*s);h=Math.floor(h*s)}
   const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
-  x.drawImage(video,0,0,w,h);const plain=copyCanvas(c);const o=opts(),meta={title:S.title,kenmei:S.kenmei};   // シャッターを押した瞬間のフレームと入力内容を確定
+  x.drawImage(video,sr[0],sr[1],sr[2],sr[3],0,0,w,h);const plain=copyCanvas(c);const o=opts(),meta={title:S.title,kenmei:S.kenmei};   // シャッターを押した瞬間のフレームと入力内容を確定
   const f=$("#flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
   if(navigator.vibrate)navigator.vibrate(25);
   await Promise.race([ensureFont(boardText()),new Promise(r=>setTimeout(r,1500))]);
@@ -649,7 +687,7 @@ try{ // 管理者が配る設定用リンク：…/#setup=<base64の{"u":連携U
 renderChips();renderInfo();refreshBadge();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 ensureFont(boardText());
-if(!S.kenmei)openSet(false);   // 初回は工事情報の入力から
+
 startCam();uploadPending();
 window.__kc={S,shoot,listShots};
 })();
