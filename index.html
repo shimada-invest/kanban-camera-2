@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f7f7fa">
 <title>看板カメラ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
@@ -696,6 +698,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 ensureFont(boardText());
 
 startCam();uploadPending();
+if("serviceWorker" in navigator&&/^https:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.__kc={S,shoot,listShots};
 })();
 </script>
