@@ -123,6 +123,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
 #viewer img{max-width:100%;max-height:100%}
 
 /* ===== 明るいスマホ風デザイン（上書き） ===== */
+#done{position:absolute;z-index:6;left:50%;top:calc(var(--pt) + 40px);transform:translate(-50%,-10px) scale(.9);background:#12a05cf2;color:#fff;border-radius:999px;padding:12px 26px 12px 16px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;opacity:0;pointer-events:none;box-shadow:0 8px 24px #0004;transition:opacity .18s,transform .18s}
+#done b{width:30px;height:30px;border-radius:50%;background:#fff;color:#12a05c;display:grid;place-items:center;font-size:19px}
+#done.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #pv{touch-action:none}
 .zoomBar{position:absolute;z-index:3;bottom:calc(var(--pb) + 12px);left:calc(var(--pl) + (100% - var(--pl) - var(--pr))/2);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#000a;border-radius:999px;padding:5px 8px}
 .zoomBar[hidden]{display:none}
@@ -207,6 +210,7 @@ input[type=text],input[type=password],input[type=date],textarea,select{backgroun
     </div>
   </div>
   <div id="flash"></div>
+  <div id="done" aria-live="polite"><b>✓</b><span>撮影完了</span></div>
 </div>
 
 <!-- 設定 -->
@@ -371,6 +375,8 @@ async function startCam(){
     showMsg(e&&e.name==="NotAllowedError"?"カメラの使用が許可されていません。ブラウザの設定でカメラを許可してから、もう一度お試しください。":"カメラを開始できませんでした。（"+(e&&e.name||e)+"）",{label:"もう一度",fn:startCam});
   }
 }
+let doneT=0;
+function showDone(){const e=$("#done");e.classList.add("on");clearTimeout(doneT);doneT=setTimeout(()=>e.classList.remove("on"),1500);if(navigator.vibrate)navigator.vibrate([20,40,20])}
 /* ---------- ズーム（対応端末はカメラ本体のズーム、非対応は拡大表示で代用） ---------- */
 let zoom=1,zMax=5,hwZoom=false;
 function initZoom(){
@@ -449,7 +455,7 @@ async function shoot(){
   await Promise.race([ensureFont(boardText()),new Promise(r=>setTimeout(r,1500))]);
   drawBoard(x,w,h,o);
   if(S.confirm&&!(await review(c))){toast("撮り直してください");return}
-  await finish(c,plain,meta);toast(`看板付き・看板なしの2枚を保存しました`);
+  await finish(c,plain,meta);showDone();
 }
 /* カメラを直接開けない端末向け：標準カメラの写真にその場で看板を付ける */
 $("#fileCam").addEventListener("change",async e=>{
@@ -565,7 +571,7 @@ async function uploadPending(force){
       while(idx<todo.length){
         const r=todo[idx++];
         try{
-          const j=await driveCall({name:r.name,mime:"image/jpeg",data:await toB64(await slim(r.blob))});
+          const j=await driveCall({name:r.name,folder:r.kenmei||"",mime:"image/jpeg",data:await toB64(await slim(r.blob))});
           if(!j.ok)throw new Error(j.error||"error");
           r.drive="done";done++;
         }catch(e){r.drive="error";fail++;lastErr=(e&&e.name==="AbortError")?"時間切れ":String(e&&e.message||e)}
