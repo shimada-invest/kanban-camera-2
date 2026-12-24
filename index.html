@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f7f7fa">
 <title>看板カメラ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,6 +121,63 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
 .sv-b{flex:1;overflow:auto;padding:10px;-webkit-touch-callout:default}
 .sv-b img{display:block;width:100%;margin:0 0 12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #viewer img{max-width:100%;max-height:100%}
+
+/* ===== 明るいスマホ風デザイン（上書き） ===== */
+.cell em,.cell .bd{color:#fff}
+.cell .bd[data-s=error]{color:#ffb4ab}
+:root{--accent:#12a05c;--ink:#1c1c1e;--mute:#6c6c70;--line:#0000001f;--panel:#f2f2f7;--danger:#e5392d;--bar:#f7f7fa;--pt:calc(var(--sat) + 66px);--pb:calc(var(--sab) + 226px)}
+html,body,#cam{background:var(--bar);color:var(--ink)}
+.top{background:var(--bar);padding-bottom:12px}
+.pill{background:#fff;border:1px solid #d8d8de;color:var(--ink);font-size:15px;font-weight:600;padding:9px 16px;box-shadow:0 1px 2px #0000000d}
+.ic{background:#fff;border:1px solid #d8d8de;color:var(--ink);box-shadow:0 1px 2px #0000000d}
+.bot{background:var(--bar);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #00000026;padding-top:14px}
+#chips{flex-wrap:wrap;max-height:96px;overflow-y:auto;overflow-x:hidden;padding:0 14px 14px;gap:8px}
+.chip{background:#fff;border:1px solid #d1d1d6;color:var(--ink);padding:8px 15px;font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 8px #12a05c59}
+.shutrow{padding:0 30px}
+#btnShot{width:82px;height:82px;background:var(--accent);border:5px solid #fff;box-shadow:0 0 0 4px var(--accent),0 6px 16px #12a05c66}
+#btnShot:active{transform:scale(.93);background:#0e8a4e}
+#btnGal{width:58px;height:58px;border:3px solid #fff;background:#d8d8de center/cover;box-shadow:0 2px 8px #0003}
+#btnGal b{background:var(--accent);color:#fff}
+#btnFlip{width:58px;height:58px;background:#fff;border:1px solid #d8d8de;color:var(--ink);box-shadow:0 1px 3px #0000001a}
+#msg{color:#fff}
+#msg button{color:#fff}
+.cloud{background:#fff;border:1px solid #d8d8de;color:var(--ink);box-shadow:0 1px 4px #0002}
+#toast{background:#1c1c1ef2;color:#fff;border:0}
+.sheet{background:var(--panel);color:var(--ink)}
+.sh-h{background:#f9f9fbf2;border-bottom:1px solid #d8d8de}
+.sh-h strong{font-size:17px}
+.btn{background:#fff;border:1px solid #d1d1d6;color:var(--ink);border-radius:12px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dng{color:var(--danger)}
+h3{color:var(--mute);font-size:12.5px;letter-spacing:.04em}
+input[type=text],input[type=password],input[type=date],textarea,select{background:#fff;border:1px solid #d1d1d6;color:var(--ink);border-radius:12px}
+.pos button{background:#fff;border:1px solid #d1d1d6}
+.pos button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.pl .chip{background:#fff}
+.cell{background:#d8d8de center/cover no-repeat;border-radius:10px}
+.cell i{background:#0007;color:#fff}
+.cell.sel i{color:#fff}
+.cell .bd[data-s=done]{color:#7ee2b0}
+.gal-f{background:#fff;border-top:1px solid #d8d8de;gap:10px;padding-top:12px}
+.gal-f .btn{padding:14px 8px;font-size:15.5px;border-radius:14px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:700}
+.gal-f .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.gal-f .btn.dng{background:#fff;border:1px solid #d1d1d6;color:var(--danger);padding:11px 8px}
+.gal-f .btn.alt{border:0;background:none;color:var(--mute);font-weight:500;padding:2px}
+.gal-f .btn:active:not(:disabled){filter:brightness(.95)}
+#galNote{background:#fff;color:var(--ink)}
+#review,#saveView,#viewer{color:#fff}
+#review .btn,.sv-h .btn{background:#ffffff26;border-color:#ffffff40;color:#fff}
+#review .btn.pri{background:var(--accent);border-color:var(--accent)}
+#review p{color:#ccc}
+@media (orientation:landscape) and (max-height:560px){
+  :root{--pb:0px}
+  .top{background:linear-gradient(#f7f7fae6,#f7f7fa00)}
+  .bot{background:var(--bar);border-radius:22px 0 0 22px;box-shadow:-6px 0 24px #00000026;padding-top:8px}
+  #chips{flex-wrap:nowrap;max-height:none;padding:0 0 8px}
+  .chip{padding:6px 8px;font-size:13px}
+  #btnShot{width:70px;height:70px}
+}
 </style>
 </head>
 <body>
@@ -178,6 +235,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
     <div class="pl" id="presetList"></div>
     <p class="note">候補をタップすると削除できます。</p>
     <h3>Googleドライブへの自動保存</h3>
+    <label class="f"><span>ドライブに送るタイミング</span><select id="upMode"><option value="always">常に自動で送る（モバイル回線でも）</option><option value="wifi">Wi-Fiにつながっているときだけ自動で送る</option><option value="manual">自動では送らない（「今すぐ送る」を押したときだけ）</option></select></label>
+    <p class="note" id="upModeNote"></p>
     <label class="f"><span>連携URL（管理者から受け取ったもの）</span><input type="text" id="driveUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off"></label>
     <label class="f"><span>合言葉</span><input type="password" id="driveKey" autocomplete="off"></label>
     <div class="row"><button class="btn" id="driveTest" type="button">接続テスト</button><span class="note" id="driveMsg"></span></div>
@@ -193,8 +252,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
   <div class="sh-b"><div class="grid" id="grid"></div><p class="note" id="galEmpty" hidden>まだ写真がありません。</p></div>
   <p class="note" id="galNote" style="margin:0;padding:8px 14px;display:none;border-top:1px solid var(--line)"></p>
   <div class="gal-f">
-    <button class="btn" id="galSaveFile" type="button">保存</button>
-    <button class="btn pri" id="galDrive" type="button">ドライブに追加</button>
+    <button class="btn pri" id="galSaveFile" type="button">保存</button>
+    <button class="btn" id="galDrive" type="button">ドライブに追加</button>
     <button class="btn alt" id="galAlt" type="button">うまく保存できないとき：写真を長押しして保存する画面を開く</button>
     <button class="btn dng" id="galDel" type="button">削除</button>
   </div>
@@ -213,7 +272,7 @@ const FONT='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothi
 const THEMES={green:{bg:"#025C39",fg:"#fff"},black:{bg:"#1d1f1e",fg:"#fff"},navy:{bg:"#12306b",fg:"#fff"},white:{bg:"#fff",fg:"#111"}};
 const DEFAULT_PRESETS=["施工前","足場","高圧洗浄","下地処理","シーリング","養生","下塗り","中塗り","上塗り","付帯部塗装","完工"];
 const DEFAULT_DRIVE_URL=""; // 連携先（Google Apps Script の受け口）。会社を変えるときはここを書き換える
-const S={kenmei:"",basho:"",title:"",theme:"green",pos:"br",size:34,margin:0,showDate:true,dateMode:"auto",dateFixed:"",confirm:false,driveUrl:"",driveKey:"",facing:"environment"};
+const S={upMode:"always",kenmei:"",basho:"",title:"",theme:"green",pos:"br",size:34,margin:0,showDate:true,dateMode:"auto",dateFixed:"",confirm:false,driveUrl:"",driveKey:"",facing:"environment"};
 let presets=DEFAULT_PRESETS.slice();
 try{Object.assign(S,JSON.parse(localStorage.getItem("kc-settings")||"{}"));S.theme="green";const p=JSON.parse(localStorage.getItem("kc-presets")||"null");if(Array.isArray(p)&&p.length)presets=p}catch(e){}
 if(!S.driveUrl)S.driveUrl=DEFAULT_DRIVE_URL;
@@ -389,7 +448,7 @@ async function refreshBadge(){
   if(g._u){URL.revokeObjectURL(g._u);g._u=null}
   if(l.length){g._u=URL.createObjectURL(l[l.length-1].blob);g.style.backgroundImage=`url(${g._u})`}else g.style.backgroundImage="none";
   const pend=l.filter(r=>r.drive==="queued").length,err=l.filter(r=>r.drive==="error").length,c=$("#cloud");
-  c.hidden=!(pend||err);c.textContent=err?`☁ 送信できず ${err}枚（タップで再送）`:`☁ 送信中 ${pend}枚`;c.className="cloud"+(err?" err":"");
+  c.hidden=!(pend||err);c.textContent=err?`☁ 送信できず ${err}枚（タップで再送）`:(canAuto()||upBusy)?`☁ 送信中 ${pend}枚`:`☁ 未送信 ${pend}枚（タップで今すぐ送る）`;c.className="cloud"+(err?" err":"");
 }
 $("#btnInfo").addEventListener("click",()=>openSet(false));
 $("#btnSet").addEventListener("click",()=>openSet(false));
@@ -402,7 +461,7 @@ function renderPresetList(){
 }
 function openSet(focusTitle){
   $("#kenmei").value=S.kenmei;$("#basho").value=S.basho;$("#title").value=S.title;
-  $("#size").value=S.size;$("#margin").value=S.margin;$("#showDate").checked=S.showDate;$("#confirmShot").checked=S.confirm;$("#driveUrl").value=S.driveUrl;$("#driveKey").value=S.driveKey;$("#driveMsg").textContent="";$("#dateMode").value=S.dateMode;$("#dateFixed").value=S.dateFixed;dateUi();outs();
+  $("#upMode").value=S.upMode||"always";upNote();$("#size").value=S.size;$("#margin").value=S.margin;$("#showDate").checked=S.showDate;$("#confirmShot").checked=S.confirm;$("#driveUrl").value=S.driveUrl;$("#driveKey").value=S.driveKey;$("#driveMsg").textContent="";$("#dateMode").value=S.dateMode;$("#dateFixed").value=S.dateFixed;dateUi();outs();
   pressed("#pos button","p",S.pos);renderPresetList();
   $("#set").hidden=false;if(focusTitle)setTimeout(()=>$("#title").focus(),50);
 }
@@ -420,6 +479,8 @@ $("#dateMode").addEventListener("change",e=>{S.dateMode=e.target.value;if(S.date
 $("#dateFixed").addEventListener("input",e=>{if(e.target.value){S.dateFixed=e.target.value;persist()}});
 $("#confirmShot").addEventListener("change",e=>{S.confirm=e.target.checked;persist()});
 $("#driveUrl").addEventListener("input",e=>{S.driveUrl=e.target.value.trim();persist()});
+function upNote(){$("#upModeNote").textContent=S.upMode==="wifi"?(wifiKnown()?"いまは"+(onWifi()?"Wi-Fi":"モバイル回線など")+"につながっています。Wi-Fiのときだけ送り、それ以外は貯めておきます。":"この端末（iPhoneのSafariなど）はWi-Fiかどうかを判定できません。この設定だと自動では送らないので、Wi-Fiに着いたら「今すぐ送る」を押してください。"):S.upMode==="manual"?"撮った写真は端末に貯まります。画面上部の「未送信」または一覧の「ドライブに追加」を押すと送ります。":"撮るたびに送ります。電波がない場所では、戻ったときに送ります。"}
+$("#upMode").addEventListener("change",e=>{S.upMode=e.target.value;persist();upNote();refreshBadge();uploadPending()});
 $("#driveKey").addEventListener("input",e=>{S.driveKey=e.target.value;persist()});
 $("#driveTest").addEventListener("click",async()=>{
   const m=$("#driveMsg");m.textContent="確認中…";
@@ -450,8 +511,14 @@ async function slim(blob){
     return o&&o.size<blob.size?o:blob;
   }catch(e){return blob}
 }
-async function uploadPending(){
-  if(upBusy||!driveReady())return;upBusy=true;
+const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+const wifiKnown=()=>!!(conn&&conn.type);
+const onWifi=()=>!!(conn&&(conn.type==="wifi"||conn.type==="ethernet"));
+const canAuto=()=>S.upMode==="manual"?false:S.upMode==="wifi"?onWifi():true;
+async function uploadPending(force){
+  if(upBusy||!driveReady())return;
+  if(force!==true&&!canAuto()){await refreshBadge();return}
+  upBusy=true;
   try{
     const todo=(await listShots()).filter(r=>r.drive==="queued");
     let done=0,fail=0,idx=0;const total=todo.length;
@@ -475,7 +542,8 @@ async function uploadPending(){
     }
   }finally{upBusy=false}
 }
-$("#cloud").addEventListener("click",async()=>{for(const r of await listShots())if(r.drive==="error"){r.drive="queued";await putShot(r)}await refreshBadge();uploadPending()});
+$("#cloud").addEventListener("click",async()=>{for(const r of await listShots())if(r.drive==="error"){r.drive="queued";await putShot(r)}await refreshBadge();uploadPending(true)});
+if(conn&&conn.addEventListener)conn.addEventListener("change",()=>{uploadPending()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)uploadPending()});
 window.addEventListener("online",()=>{(async()=>{for(const r of await listShots())if(r.drive==="error"){r.drive="queued";await putShot(r)}uploadPending()})()});
 const badgeText=r=>r.drive==="done"?"☁✓":r.drive==="queued"?"☁…":r.drive==="error"?"☁!":"";
@@ -561,7 +629,7 @@ $("#galDrive").addEventListener("click",async()=>{
     for(const r of target()){if(r.drive!=="done"){r.drive="queued";await putShot(r);setBadge(r);n++}}
     const all=target().length;
     if(!n){gnote("選んだ"+all+"枚はすべて追加済みです",4000);return}
-    gnote(`選択${all}枚のうち、追加済み${all-n}枚をのぞく${n}枚を追加します`,20000);await refreshBadge();uploadPending();
+    gnote(`選択${all}枚のうち、追加済み${all-n}枚をのぞく${n}枚を追加します`,20000);await refreshBadge();uploadPending(true);
   }catch(e){gnote("追加できませんでした（"+(e&&e.message||e)+"）")}
 });
 
