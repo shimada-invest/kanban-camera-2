@@ -129,7 +129,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
 #done.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #pv{touch-action:none}
 .zoomBar{position:absolute;z-index:3;bottom:calc(var(--pb) + 12px);left:calc(var(--pl) + (100% - var(--pl) - var(--pr))/2);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#000a;border-radius:999px;padding:5px 8px}
-.zoomBar[hidden]{display:none}
+.zoomBar,.zoomBar[hidden]{display:none!important}
 .zoomBar button{border:0;background:#ffffff26;color:#fff;border-radius:999px;min-width:44px;height:34px;font-size:14px;font-weight:700;padding:0 10px}
 .zoomBar button.on{background:#fff;color:#111}
 .zoomBar span{color:#fff;font-size:13px;min-width:44px;text-align:center}
